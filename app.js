@@ -34,13 +34,14 @@ async function api(path, body) {
 function locate(text, items) {
   const used = [], out = [];
   for (const it of items) {
+    // it.id is the server's reference for follow-up questions.
     const q = (it.quote || '').trim();
     if (!q || /\n\s*\n/.test(q) || !CATS[it.category]) continue;
     let i = text.indexOf(q);
     while (i !== -1 && used.some(([s, e]) => i < e && i + q.length > s)) i = text.indexOf(q, i + 1);
     if (i === -1) continue;
     used.push([i, i + q.length]);
-    out.push({start: i, end: i + q.length, cat: it.category, quote: q,
+    out.push({start: i, end: i + q.length, cat: it.category, quote: q, ref: it.id,
       title: it.title, body: it.explanation, fix: it.suggestion});
   }
   out.sort((a, b) => a.start - b.start);
@@ -59,7 +60,7 @@ function splitTitle(raw) {
 }
 
 // ---------- State ----------
-let text = '', title = '', titleInferred = false, anns = [], active = null, hidden = new Set(), chats = {}, busy = false;
+let sessionId = '', text = '', title = '', titleInferred = false, anns = [], active = null, hidden = new Set(), chats = {}, busy = false;
 
 // ---------- Screens ----------
 function show(name) {
@@ -87,6 +88,7 @@ $('analyze').onclick = async () => {
   show('loading');
   try {
     const res = await api('/api/analyze', {text: split.body, course: $('course').value, assignment: $('assignment').value});
+    sessionId = res.sessionId;
     text = split.body;
     title = split.title || res.title || 'Untitled draft';
     titleInferred = !split.title;
@@ -204,15 +206,12 @@ async function ask(q) {
   q = q.trim();
   if (!q || active == null || busy) return;
   const id = active, a = anns[id], log = (chats[id] ||= []);
-  const history = log.filter(m => !m.pending && !m.error).map(m => ({role: m.who === 'me' ? 'user' : 'assistant', content: m.text}));
   log.push({who: 'me', text: q});
   const pending = {who: 'bot', text: 'Thinking…', pending: true};
   log.push(pending); busy = true; renderChat();
   try {
     const {reply} = await api('/api/ask', {
-      text, course: $('course').value, assignment: $('assignment').value,
-      annotation: {category: a.cat, quote: a.quote, title: a.title, explanation: a.body, suggestion: a.fix},
-      history, question: q,
+      sessionId, annotationId: a.ref, question: q,
     });
     Object.assign(pending, {text: reply, pending: false});
   } catch (e) {

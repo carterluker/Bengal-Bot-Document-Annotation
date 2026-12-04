@@ -30,6 +30,7 @@ All settings live in `config.json`, which is gitignored. Only `config.example.js
 | `apiKey` | Your Anthropic API key (required) |
 | `model` | Claude model ID, default `claude-haiku-5-5` |
 | `port` | Local port, default `3000` |
+| `maxCallsPerMinute` | Cap on Claude API requests, default `10` |
 
 The key is read only by `server.js`; it is never sent to the browser.
 
@@ -53,7 +54,17 @@ The key is read only by `server.js`; it is never sent to the browser.
 
 - Drafts are limited to 30,000 characters.
 - Drafts are sent to the Claude API. A production BengalBot would run on ISU-controlled infrastructure to meet the data-sovereignty goal.
-- This prototype has no accounts, storage, or rate limiting. It binds to localhost only.
+- This prototype has no accounts or persistent storage. Drafts and chat history are held in server memory and cleared on restart.
+
+## Security measures
+
+- Binds to localhost only and rejects unexpected `Host` headers.
+- API requests must come from the demo's own page (`Origin` check) and be JSON.
+- Follow-ups refer to a server-side session, so callers cannot supply their own chat history or feedback.
+- System prompts are fixed; user-supplied text is sent only in user turns.
+- API calls are rate limited, and input sizes are capped.
+
+These do not stop other programs running on your computer, which can forge headers. Do not expose this server to a network without adding real authentication.
 
 ## Files
 

@@ -96,3 +96,5 @@ blockquote{margin:10px 0;padding:8px 12px;border-left:3px solid var(--cb,#ccc);b
 #detail{padding-bottom:14px;margin-bottom:14px;border-bottom:2px solid var(--line)}
 .list .item.current{background:#fff8e1;box-shadow:0 0 0 2px var(--cb)}
 .msg.thinking{opacity:.6;font-style:italic}
+
+input[aria-invalid="true"]{border-color:#dc2626;background:#fef2f2}

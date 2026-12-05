@@ -36,7 +36,7 @@ The key is read only by `server.js`; it is never sent to the browser.
 
 ## Using it
 
-1. **Upload:** Enter a course and assignment, then drop in a `.txt`/`.md` file, paste text, or click **Use sample essay**. Click **Get feedback**.
+1. **Upload:** Enter a course and assignment (both required), then drop in a `.txt`/`.md` file, paste text, or click **Use sample essay**. Click **Get feedback**.
 2. **Review and ask (one page):** The draft appears with color-coded highlights (Clarity, Evidence, Style, Structure). The full feedback list sits beside it.
    - Hover a highlight for a quick preview.
    - Click a highlight (or a list item) to open its explanation, suggested fix, and a follow-up chat for that passage.

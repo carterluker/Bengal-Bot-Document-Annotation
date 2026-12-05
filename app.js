@@ -71,7 +71,8 @@ function show(name) {
 function showError(msg) { $('error').textContent = msg; $('error').hidden = !msg; }
 
 // ---------- Upload ----------
-$('sample').onclick = () => { $('draft').value = SAMPLE; };
+['course', 'assignment'].forEach(id => $(id).addEventListener('input', e => e.target.removeAttribute('aria-invalid')));
+$('sample').onclick =() => { $('draft').value = SAMPLE; };
 $('browse').onclick = () => $('file').click();
 $('file').onchange = e => readFile(e.target.files[0]);
 const drop = $('drop');
@@ -83,6 +84,13 @@ function readFile(f) { if (f) f.text().then(t => { $('draft').value = t; }); }
 $('analyze').onclick = async () => {
   const raw = $('draft').value.trim();
   showError('');
+  const missing = ['course', 'assignment'].map($).filter(el => !el.value.trim());
+  ['course', 'assignment'].forEach(id => $(id).setAttribute('aria-invalid', missing.includes($(id))));
+  if (missing.length) {
+    missing[0].focus();
+    showError(`Please enter your ${missing.map(el => el.id).join(' and ')} to continue.`);
+    return;
+  }
   if (!raw) { $('draft').focus(); showError('Please paste text or upload a file first.'); return; }
   const split = splitTitle(raw);
   show('loading');

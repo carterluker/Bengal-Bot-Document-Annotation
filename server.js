@@ -163,6 +163,8 @@ async function handleApi(url, b) {
   if (url === '/api/analyze') {
     if (typeof b.text !== 'string' || !b.text.trim() || b.text.length > MAX_TEXT)
       throw new HttpError(400, `Draft must be 1-${MAX_TEXT} characters.`);
+    if (!clip(b.course, 200).trim() || !clip(b.assignment, 500).trim())
+      throw new HttpError(400, 'Course and assignment are required.');
     checkRate();
     return analyze({ text: b.text, course: clip(b.course, 200), assignment: clip(b.assignment, 500) });
   }
